@@ -88,6 +88,36 @@ def reabastecer_producto(inventario, producto, cantidad):
     return True, f"Stock de '{nombre_real}' actualizado. Nuevo stock: {nuevo_stock}."
 
 
+def actualizar_precio(inventario, producto, nuevo_precio):
+    """Actualiza el precio unitario de un producto existente."""
+    nombre_real = buscar_producto(inventario, producto)
+    if nombre_real is None:
+        return False, "El producto no existe en el inventario."
+
+    if (
+        isinstance(nuevo_precio, bool)
+        or not isinstance(nuevo_precio, (int, float))
+        or nuevo_precio <= 0
+    ):
+        return False, "El nuevo precio debe ser un número mayor a cero."
+
+    precio_redondeado = round(float(nuevo_precio), 2)
+    inventario[nombre_real]["precio"] = precio_redondeado
+    return True, f"Precio de '{nombre_real}' actualizado a ${precio_redondeado:.2f}."
+
+
+def alertas_stock_bajo(inventario, umbral=5):
+    """Devuelve una lista de tuplas (producto, stock) con stock menor o igual al umbral."""
+    if isinstance(umbral, bool) or not isinstance(umbral, int) or umbral < 0:
+        umbral = 5
+
+    alertas = []
+    for producto, datos in inventario.items():
+        if datos["stock"] <= umbral:
+            alertas.append((producto, datos["stock"]))
+    return alertas
+
+
 def ver_inventario(inventario):
     """Construye el texto con el detalle del inventario disponible."""
     if not inventario:
