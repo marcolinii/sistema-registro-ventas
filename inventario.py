@@ -48,6 +48,46 @@ def descontar_stock(inventario, producto, cantidad):
     return True, "Stock actualizado."
 
 
+def agregar_producto(inventario, nombre, precio, stock):
+    """Agrega un nuevo producto al inventario validando nombre, precio y stock."""
+    if not isinstance(nombre, str):
+        return False, "El nombre del producto no es válido."
+
+    nombre_limpio = " ".join(nombre.strip().split())
+    if not nombre_limpio:
+        return False, "El nombre del producto no puede estar vacío."
+
+    if buscar_producto(inventario, nombre_limpio) is not None:
+        return False, f"El producto '{nombre_limpio}' ya existe en el inventario."
+
+    if isinstance(precio, bool) or not isinstance(precio, (int, float)) or precio <= 0:
+        return False, "El precio debe ser un número mayor a cero."
+
+    if isinstance(stock, bool) or not isinstance(stock, int) or stock < 0:
+        return False, "El stock inicial debe ser un número entero mayor o igual a cero."
+
+    nombre_formateado = nombre_limpio.title()
+    inventario[nombre_formateado] = {
+        "precio": round(float(precio), 2),
+        "stock": stock,
+    }
+    return True, f"Producto '{nombre_formateado}' agregado con éxito."
+
+
+def reabastecer_producto(inventario, producto, cantidad):
+    """Suma unidades al stock de un producto existente."""
+    nombre_real = buscar_producto(inventario, producto)
+    if nombre_real is None:
+        return False, "El producto no existe en el inventario."
+
+    if isinstance(cantidad, bool) or not isinstance(cantidad, int) or cantidad <= 0:
+        return False, "La cantidad a reabastecer debe ser un entero mayor a cero."
+
+    inventario[nombre_real]["stock"] += cantidad
+    nuevo_stock = inventario[nombre_real]["stock"]
+    return True, f"Stock de '{nombre_real}' actualizado. Nuevo stock: {nuevo_stock}."
+
+
 def ver_inventario(inventario):
     """Construye el texto con el detalle del inventario disponible."""
     if not inventario:
